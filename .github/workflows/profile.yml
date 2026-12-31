@@ -1,0 +1,145 @@
+name: Update profile
+on:
+  workflow_dispatch:
+    inputs:
+      external_art:
+        description: "Replace the bundled icons, project badges and typing line with Skill Icons, Shields.io and Typing SVG"
+        type: boolean
+        default: false
+  push:
+    paths:
+      - '.github/workflows/profile.yml'
+  schedule:
+    - cron: '21 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-refresh
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    if: github.ref_name == github.event.repository.default_branch && github.event.repository.name == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: mkdir -p cards
+      - name: Draw public GitHub stats
+        uses: stats-organization/github-readme-stats-action@v2
+        continue-on-error: true
+        with:
+          card: stats
+          options: "username=${{ github.repository_owner }}&hide_rank=true&show_icons=true&hide_border=false&bg_color=111214&text_color=E6DFD3&title_color=FA5C20&icon_color=BDB5AA&border_color=393836&card_width=400"
+          token: ${{ github.token }}
+          path: cards/stats.svg
+          fail_on_error: true
+      - name: Draw languages from public repositories
+        uses: stats-organization/github-readme-stats-action@v2
+        continue-on-error: true
+        with:
+          card: top-langs
+          options: "username=${{ github.repository_owner }}&layout=compact&langs_count=6&bg_color=111214&text_color=E6DFD3&title_color=FA5C20&hide_progress=true&border_color=393836&card_width=400&exclude_repo=${{ github.repository_owner }}"
+          token: ${{ github.token }}
+          path: cards/languages.svg
+          fail_on_error: true
+      - name: Animate the public contribution graph
+        uses: Platane/snk/svg-only@v3
+        continue-on-error: true
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            cards/snake.svg?color_snake=#FA5C20&color_dots=#242427,#492E22,#754029,#9E4A25,#C7501F
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Optional alternative artwork
+        if: inputs.external_art
+        shell: python
+        run: |
+          import urllib.request as http
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          urls = {
+            'web': 'https://skillicons.dev/icons?i=html,css,tailwind,bootstrap,react,nextjs,astro&perline=7',
+            'code': 'https://skillicons.dev/icons?i=js,ts,java,py,php,nodejs,bun&perline=7',
+            'next': 'https://readme-typing-svg.demolab.com/?size=17&duration=3000&pause=3800&width=335&height=36&vCenter=true&background=111214&color=FA5C20&lines=Next+up+%2F+Rust+%2B+Blood',
+            'demo': 'https://img.shields.io/badge/Open_dashboard-AD451C?style=for-the-badge',
+            'source': 'https://img.shields.io/badge/Read_the_code-393836?style=for-the-badge',
+            'feedback': 'https://img.shields.io/badge/Give_feedback-393836?style=for-the-badge'
+          }
+          for name,url in urls.items():
+              try:
+                  with http.urlopen(url,timeout=12) as response:
+                      data = response.read(2000000)
+                  if ET.fromstring(data).tag.split('}')[-1]=='svg':
+                      Path('cards',name+'.svg').write_bytes(data)
+              except Exception as error:
+                  print(f'::warning::Kept existing {name} artwork ({error})')
+      - uses: actions/upload-artifact@v7
+        with:
+          name: profile-cards
+          path: cards/*.svg
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: draw
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: profile-cards
+          path: incoming
+      - name: Keep the last good images and update the activity section
+        shell: python
+        run: |
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          assets = Path('assets')
+          assets.mkdir(exist_ok=True)
+          for name in ['stats','languages','snake','web','code','next','demo','source','feedback']:
+              src = Path('incoming',name+'.svg')
+              if not src.is_file() or src.is_symlink():
+                  continue
+              data = src.read_bytes()
+              try:
+                  root = ET.fromstring(data)
+              except ET.ParseError:
+                  continue
+              if root.tag.split('}')[-1] != 'svg' or b'something went wrong' in data.lower():
+                  continue
+              if any(e.tag.split('}')[-1].lower() in ('script','foreignobject') or any(k.lower().startswith('on') for k in e.attrib) for e in root.iter()):
+                  continue
+              (assets/src.name).write_bytes(data)
+          left, right = '<!-- activity:start -->', '<!-- activity:end -->'
+          readme = Path('README.md')
+          content = readme.read_text()
+          if content.count(left)!=1 or content.count(right)!=1 or content.index(left)>content.index(right):
+              raise ValueError('Expected one pair of activity markers. README unchanged.')
+          imgs = []
+          for name,alt in [('stats','Public GitHub statistics'), ('languages','Languages in public repositories')]:
+              if (assets/(name+'.svg')).is_file():
+                  imgs.append(f'<img src="./assets/{name}.svg" width="360" alt="{alt}">')
+          parts = ['## <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/activity-heading-dark.svg"><img src="./assets/activity-heading.svg" width="211" alt="GitHub activity"></picture>']
+          if imgs:
+              parts.append('<p>\n  '+'\n  '.join(imgs)+'\n</p>')
+          if (assets/'snake.svg').is_file():
+              parts.append('<picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/trail-still.svg"><img src="./assets/snake.svg" width="100%" alt="My GitHub contribution graph"></picture>')
+          if len(parts)>1:
+              readme.write_text(content.split(left)[0]+left+'\n\n'+'\n\n'.join(parts)+'\n\n'+right+content.split(right)[1])
+      - name: Commit only updated profile files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- README.md assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh public profile graphics"
+            git push
+          fi
