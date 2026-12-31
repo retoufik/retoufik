@@ -1,17 +1,46 @@
-![retoufik — a pixel cat watching the sunset from a rooftop](./banner.gif)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/banner-still.png">
+  <img src="./banner.gif" width="100%" alt="retoufik · Full-stack developer. A pixel cat watches the sun set over the city from a rooftop.">
+</picture>
 
-### Hey, I’m @retoufik 👋
+I’m **@retoufik**, a full-stack developer. I like following a feature from a click in the browser through the API to the database. Right now, I’m learning how to make my code easier for other people to work on.
 
-I’m learning how to take a project from “it works on my machine” to something other developers can contribute to.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/next-still.svg">
+  <img src="./assets/next.svg" width="335" alt="Next on my learning list — Rust and Blood">
+</picture>
 
-### Currently building · [TechPulse](https://github.com/retoufik/tech-pulse)
+## <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack-heading-dark.svg"><img src="./assets/stack-heading.svg" width="220" alt="What I work with"></picture>
 
-**What should I learn next, and what could I build with it?** That’s the question behind my first big open-source project. You can discover GitHub projects, compare skills mentioned in hiring posts, or take a short quiz for a project idea.
+<p>
+  <img src="./assets/web.svg" width="332" alt="HTML, CSS, Tailwind CSS, Bootstrap, React.js, Next.js and Astro">
+  <img src="./assets/code.svg" width="332" alt="JavaScript, TypeScript, Java, Python, PHP, Node.js and Bun">
+  <img src="./assets/tools.svg" width="140" alt="Hono, Git and System Design">
+</p>
 
-**[Explore the dashboard ↗](https://tech-pulse-sandy.vercel.app/dashboard)** · [Compare technologies](https://tech-pulse-sandy.vercel.app/compare) · [Read the code](https://github.com/retoufik/tech-pulse)
+**Interfaces** &nbsp; HTML · CSS · Tailwind CSS · Bootstrap · React.js · Next.js · Astro  
+**Languages** &nbsp; JavaScript · TypeScript · Java · Python · PHP  
+**Backend** &nbsp; Node.js · Bun · Hono  
+**Tools and design** &nbsp; Git · System Design
 
-`TypeScript`  `Next.js`  `Tailwind CSS`  `PostgreSQL`  `Drizzle ORM`
+### <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/data-heading-dark.svg"><img src="./assets/data-heading.svg" width="264" alt="Databases and platforms"></picture>
 
-### Want to help?
+<p>
+  <img src="./assets/mysql.svg" width="195" alt="SQL · MySQL">
+  <img src="./assets/mongodb.svg" width="195" alt="NoSQL · MongoDB">
+  <img src="./assets/supabase.svg" width="195" alt="Backend platform · Supabase">
+</p>
 
-I’d love a second pair of eyes on the UI, architecture and code quality. If you try TechPulse, [tell me where you got stuck](https://github.com/retoufik/tech-pulse/issues). If you read the code, what’s the first thing you’d refactor, and why?
+## <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/project-heading-dark.svg"><img src="./assets/project-heading.svg" width="232" alt="What I’m building"></picture>
+
+**TechPulse** is my first big open-source project. It brings GitHub projects and hiring data together so students and developers can decide what to learn next.
+
+[![Open dashboard](./assets/demo.svg)](https://tech-pulse-sandy.vercel.app/dashboard) [![Read the code](./assets/source.svg)](https://github.com/retoufik/tech-pulse) [![Give feedback](./assets/feedback.svg)](https://github.com/retoufik/tech-pulse/issues)
+
+I’d love a second opinion on the UI, architecture and code quality. **If you could change one thing, what would you change and why?**
+
+<!-- activity:start -->
+
+<a href="https://github.com/retoufik?tab=repositories"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/trail-still.svg"><img src="./assets/trail.svg" width="100%" alt="Browse my repositories"></picture></a>
+
+<!-- activity:end -->
