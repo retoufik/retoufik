@@ -41,6 +41,13 @@ I’d love a second opinion on the UI, architecture and code quality. **If you c
 
 <!-- activity:start -->
 
-<a href="https://github.com/retoufik?tab=repositories"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/trail-still.svg"><img src="./assets/trail.svg" width="100%" alt="Browse my repositories"></picture></a>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/activity-heading-dark.svg"><img src="./assets/activity-heading.svg" width="211" alt="GitHub activity"></picture>
+
+<p>
+  <img src="./assets/stats.svg" width="360" alt="Public GitHub statistics">
+  <img src="./assets/languages.svg" width="360" alt="Languages in public repositories">
+</p>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/trail-still.svg"><img src="./assets/snake.svg" width="100%" alt="My GitHub contribution graph"></picture>
 
 <!-- activity:end -->
